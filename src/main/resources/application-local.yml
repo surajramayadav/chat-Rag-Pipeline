@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: spring-ai-project
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/springai}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres123}
+    # Spring AI PGVector Configuration
+  ai:
+    model:
+      embedding: transformers
+    openai:
+      api-key: ${GROK_API_KEY}
+      base-url: https://api.groq.com/openai/v1
+      chat:
+        options:
+          model: qwen/qwen3.8-27b
+          temperature: 0.2
+
+
+    embedding:
+      transformer:
+        cache:
+          enabled: true
+          directory: /app/model-cache
+
+        tokenizer:
+          uri: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer.json
+
+        onnx:
+          model-uri: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/onnx/model.onnx
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 384
+        initialize-schema: true
+
+server:
+  port:
+    9191   driver-class-name: org.postgresql.Driver
+logging:
+  level:
+    com.ai.Ai: DEBUG
+
+app:
+  file:
+    upload-dir: uploads

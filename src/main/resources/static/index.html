@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Ask Your PDF</title>
+  <meta name="description" content="Upload any PDF document and ask AI-powered questions grounded strictly in your document." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebarToggle" class="icon-btn mobile-only" aria-label="Toggle documents sidebar" title="Documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+        </button>
+
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M13 3.5v5h5.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 11.2l.75 1.85 1.85.75-1.85.75L12 16.4l-.75-1.85-1.85-.75 1.85-.75L12 11.2Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Folio</span>
+            <span class="brand-tag">RAG Workspace</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="activeDocPill" class="doc-pill" title="Latest uploaded document">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="activeDocLabel">No document uploaded yet</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="newChatBtn" class="ghost-btn" title="Start a fresh conversation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span class="btn-label">New chat</span>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" aria-label="API Settings" title="API Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="workspace">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+      <!-- Left Sidebar: Upload & Documents -->
+      <aside id="sidebar" class="sidebar" aria-label="Documents">
+        <div class="sidebar-section">
+          <div class="section-header">
+            <h2>Upload Document</h2>
+            <span class="badge-mono">PDF · 20 MB</span>
+          </div>
+
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload a PDF file">
+            <input id="fileInput" type="file" accept=".pdf,application/pdf" hidden />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"></path>
+                <path d="M7.5 8.5 12 4l4.5 4.5"></path>
+                <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"></path>
+              </svg>
+            </div>
+            <p class="dropzone-title">Drop your PDF here</p>
+            <p class="dropzone-sub">or <span class="link-accent">browse files</span> from your computer</p>
+          </div>
+
+          <!-- Upload Progress Card -->
+          <div id="uploadProgress" class="upload-progress hidden" aria-live="polite">
+            <div class="upload-progress-top">
+              <div class="upload-file-meta">
+                <span id="uploadFileName" class="upload-file-name">document.pdf</span>
+                <span id="uploadStatusText" class="upload-status-text">Uploading…</span>
+              </div>
+              <span id="uploadPercent" class="badge-mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div class="pipeline-steps">
+              <div class="pipe-step" data-step="upload">
+                <span class="pipe-dot"></span>
+                <span>Upload</span>
+              </div>
+              <div class="pipe-step" data-step="process">
+                <span class="pipe-dot"></span>
+                <span>Chunk &amp; embed</span>
+              </div>
+              <div class="pipe-step" data-step="ready">
+                <span class="pipe-dot"></span>
+                <span>Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- Uploaded Documents List -->
+        <div class="sidebar-section docs-section">
+          <div class="section-header">
+            <h2>Documents</h2>
+            <span id="docCount" class="count-pill">0</span>
+          </div>
+
+          <div id="docList" class="doc-list">
+            <div id="docEmpty" class="doc-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+                <path d="M9 13h6M9 17h4"></path>
+              </svg>
+              <p>Uploaded PDFs will appear here for quick reference and preview.</p>
+            </div>
+          </div>
+
+          <p class="sidebar-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 16v-4M12 8h.01"></path>
+            </svg>
+            Questions search your indexed PGVector knowledge base and cite matching PDF sources.
+          </p>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="api-indicator">
+            <span class="api-dot" id="apiDot"></span>
+            <span id="apiUrlBadge" class="api-url-text">localhost:9191</span>
+          </div>
+          <button id="clearHistoryBtn" class="text-btn danger-hover">Clear list</button>
+        </div>
+      </aside>
+
+      <!-- Main Chat Area -->
+      <main class="chat-panel">
+        <div id="chatScroll" class="chat-scroll">
+          <!-- Welcome Empty State -->
+          <section id="welcomeState" class="welcome">
+            <div class="welcome-badge">
+              <span class="spark-dot"></span>
+              Grounded Document Q&amp;A
+            </div>
+            <h1>Ask anything about your PDF</h1>
+            <p class="welcome-sub">
+              Upload a PDF document on the left to extract, chunk, and index its contents.
+              Then ask questions and get answers backed strictly by your document.
+            </p>
+
+            <div class="steps-row" id="onboardingSteps">
+              <div class="step-card" id="stepUploadCard">
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Upload a PDF</strong>
+                  <span>Indexed into vector search</span>
+                </div>
+              </div>
+              <div class="step-arrow" aria-hidden="true">→</div>
+              <div class="step-card" id="stepAskCard">
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Ask questions</strong>
+                  <span>Instant answers with sources</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="prompt-grid">
+              <button class="prompt-card" data-prompt="Give me a concise executive summary of this document.">
+                <span class="prompt-title">Summarize document</span>
+                <span class="prompt-desc">Key takeaways and overview</span>
+              </button>
+              <button class="prompt-card" data-prompt="List all important dates, figures, numbers, and deadlines mentioned.">
+                <span class="prompt-title">Extract key facts</span>
+                <span class="prompt-desc">Dates, figures, and deadlines</span>
+              </button>
+              <button class="prompt-card" data-prompt="What are the main conclusions or recommended actions in this document?">
+                <span class="prompt-title">Find conclusions</span>
+                <span class="prompt-desc">Decisions and next steps</span>
+              </button>
+              <button class="prompt-card" data-prompt="Explain the core concepts in this document in simple bullet points.">
+                <span class="prompt-title">Explain simply</span>
+                <span class="prompt-desc">Plain-language breakdown</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Message Thread -->
+          <div id="messageList" class="message-list hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- Sticky Composer -->
+        <div class="composer-wrap">
+          <div id="quickChips" class="quick-chips hidden">
+            <button class="chip" data-prompt="Summarize this document in 5 bullet points.">Summarize</button>
+            <button class="chip" data-prompt="What are the key takeaways?">Key takeaways</button>
+            <button class="chip" data-prompt="List any action items or next steps.">Action items</button>
+            <button class="chip" data-prompt="Are there any important risks or warnings mentioned?">Risks &amp; warnings</button>
+          </div>
+
+          <form id="chatForm" class="composer" novalidate>
+            <textarea
+              id="questionInput"
+              rows="1"
+              placeholder="Ask a question about your uploaded PDF…"
+              aria-label="Ask a question"
+              autocomplete="off"
+            ></textarea>
+
+            <div class="composer-actions">
+              <button id="sendBtn" type="submit" class="send-btn" aria-label="Send question" disabled>
+                <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+                <span class="spinner hidden" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="composer-meta">
+            <span><kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line</span>
+            <span>Answers use only your indexed document context</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsTitle">API Settings</h3>
+          <p class="modal-sub">Configure where Folio sends upload and question requests.</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label" for="apiBaseInput">Backend Base URL</label>
+        <div class="input-row">
+          <input id="apiBaseInput" type="url" class="text-input" placeholder="http://localhost:9191" />
+          <button id="testConnBtn" type="button" class="secondary-btn">Test</button>
+        </div>
+        <p id="connTestResult" class="field-help">Leave blank to use the same origin serving this page.</p>
+
+        <div class="endpoint-box">
+          <div class="endpoint-row">
+            <span class="method-badge">POST</span>
+            <code id="previewUploadUrl">/api/v1/rag/upload</code>
+          </div>
+          <div class="endpoint-row">
+            <span class="method-badge">POST</span>
+            <code id="previewAskUrl">/api/v1/rag/ask</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetSettingsBtn" type="button" class="ghost-btn">Reset default</button>
+        <div class="modal-footer-right">
+          <button type="button" class="secondary-btn" data-close="settingsModal">Cancel</button>
+          <button id="saveSettingsBtn" type="button" class="primary-btn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-backdrop" data-close="previewModal"></div>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div class="preview-header-meta">
+          <h3 id="previewTitle">document.pdf</h3>
+          <span id="previewMeta" class="badge-mono">PDF Preview</span>
+        </div>
+        <div class="preview-header-actions">
+          <a id="previewOpenTab" href="#" target="_blank" rel="noopener" class="secondary-btn">Open in tab</a>
+          <button class="icon-btn" data-close="previewModal" aria-label="Close preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <iframe id="pdfFrame" title="PDF preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
